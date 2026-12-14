@@ -52,7 +52,7 @@
 </head>
 <body>
 <div class="wrap">
-  <section class="card" aria-label="பேசி சேமிக்கவும்">
+  <section class="card" aria-label="பேசி எழுதவும்">
     <button id="micBtn" aria-label="பேச அழுத்தவும்">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/>
@@ -62,7 +62,7 @@
     <div class="speak-result">
       <div id="heard"></div>
       <div id="result"></div>
-      <button id="saveBtn" disabled>சேமி</button>
+      <button id="saveBtn" disabled>எழுது</button>
     </div>
   </section>
 
@@ -471,8 +471,7 @@
       var row = document.createElement('div'); row.className = 'item';
       var left = document.createElement('span');
       var when = document.createElement('span'); when.className = 'when';
-      when.textContent = e.date === today ? 'இன்று' : e.date === yesterday ? 'நேற்று' :
-        Number(e.date.slice(8, 10)) + '/' + Number(e.date.slice(5, 7));
+      when.textContent = e.date.slice(8, 10) + '/' + e.date.slice(5, 7) + '/' + e.date.slice(0, 4);
       left.appendChild(when);
       left.appendChild(document.createTextNode(e.itemTa || e.item));
       var a = document.createElement('span'); a.className = 'amt'; a.textContent = rupees(e.amount);
@@ -518,11 +517,11 @@
                category: r.category, amount: r.amount, note: r.source || '', createdAt: now + i };
     }));
     try { localStorage.setItem(STORE_KEY, JSON.stringify(all)); }
-    catch (e) { hint('சேமிக்க முடியவில்லை', true); return; }
+    catch (e) { hint('எழுத முடியவில்லை', true); return; }
     var total = good.reduce(function (s, r) { return s + r.amount; }, 0);
     draft = [];
     $('heard').textContent = '';
-    $('result').innerHTML = '<div class="done">✓ சேமிக்கப்பட்டது · ' + rupees(total) + '</div>';
+    $('result').innerHTML = '<div class="done">✓ எழுதப்பட்டது · ' + rupees(total) + '</div>';
     $('saveBtn').disabled = true;
     hint(HINT_IDLE);
     showMonth();
