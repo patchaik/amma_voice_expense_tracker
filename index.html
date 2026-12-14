@@ -30,14 +30,15 @@
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)} 70%{box-shadow:0 0 0 26px rgba(220,38,38,0)} 100%{box-shadow:0 0 0 0 rgba(220,38,38,0)} }
   .speak-result { margin-top: 14px; }
   #result:empty { display: none; }
-  .item .when { color: var(--muted); font-size: .95rem; margin-right: 10px; font-weight: 400; }
+  .item .when { display: block; color: var(--muted); font-size: .9rem; font-weight: 400; }
+  .item .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .month { font-size: 1.05rem; color: var(--muted); padding-bottom: 14px; margin-bottom: 4px; border-bottom: 2px solid #ece7dd; }
   .month strong { display: block; font-size: 2.1rem; color: var(--accent); line-height: 1.2; }
   #hint { font-size: 1.15rem; font-weight: 600; }
   #hint.err { color: var(--rec); }
   #heard { font-size: 1rem; color: var(--muted); margin: 0 0 14px; min-height: 1.5em; }
   .list { text-align: left; }
-  .item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 4px; border-bottom: 2px dashed #ece7dd; font-size: 1.3rem; }
+  .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 4px; border-bottom: 2px dashed #ece7dd; font-size: 1.3rem; }
   .item .amt { font-weight: 700; white-space: nowrap; }
   .item.none .amt { color: var(--rec); font-size: 1rem; font-weight: 600; }
   .total { display: flex; justify-content: space-between; padding: 14px 4px 4px; font-size: 1.4rem; font-weight: 700; color: var(--accent); }
@@ -469,11 +470,12 @@
     var yesterday = P.ymd(y);
     list.forEach(function (e) {
       var row = document.createElement('div'); row.className = 'item';
-      var left = document.createElement('span');
+      var left = document.createElement('span'); left.className = 'txt';
       var when = document.createElement('span'); when.className = 'when';
       when.textContent = e.date.slice(8, 10) + '/' + e.date.slice(5, 7) + '/' + e.date.slice(0, 4);
       left.appendChild(when);
-      left.appendChild(document.createTextNode(e.itemTa || e.item));
+      var said = document.createElement('div'); said.textContent = e.note || e.itemTa || e.item;
+      left.appendChild(said);
       var a = document.createElement('span'); a.className = 'amt'; a.textContent = rupees(e.amount);
       row.appendChild(left); row.appendChild(a); box.appendChild(row);
     });
@@ -483,7 +485,7 @@
   var draft = [];
   function show(text) {
     draft = P.parse(text);
-    $('heard').textContent = text ? '“' + text + '”' : '';
+    $('heard').textContent = (!draft.length && text) ? '“' + text + '”' : '';
     var box = $('result'); box.innerHTML = '';
     var good = draft.filter(function (r) { return r.amount > 0; });
     if (!draft.length) {
@@ -492,7 +494,7 @@
       var list = document.createElement('div'); list.className = 'list';
       draft.forEach(function (r) {
         var row = document.createElement('div'); row.className = 'item' + (r.amount > 0 ? '' : ' none');
-        var n = document.createElement('span'); n.textContent = r.itemTa || r.item;
+        var n = document.createElement('span'); n.className = 'txt'; n.textContent = r.source || r.itemTa || r.item;
         var a = document.createElement('span'); a.className = 'amt';
         a.textContent = r.amount > 0 ? rupees(r.amount) : 'தொகை கேட்கவில்லை';
         row.appendChild(n); row.appendChild(a); list.appendChild(row);
