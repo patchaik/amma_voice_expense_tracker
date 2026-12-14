@@ -3,211 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>அம்மா செலவு கணக்கு · Amma's Voice Expense Tracker</title>
-<meta name="description" content="Speak your expenses in Tamil, review them, and save. Runs fully in your browser.">
+<title>அம்மா செலவு கணக்கு</title>
 <meta name="theme-color" content="#0f766e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #f6f4ef;
-    --card: #ffffff;
-    --ink: #1f2933;
-    --muted: #6b7280;
-    --line: #e5e1d8;
-    --accent: #0f766e;
-    --accent-soft: #e6f3f1;
-    --danger: #c2410c;
-    --rec: #dc2626;
-    --radius: 16px;
-  }
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1a1a1a; --muted:#555; --line:#ddd7cc; --accent:#0f766e; --rec:#dc2626; --ok:#15803d; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     font-family: "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.45;
+    background: var(--bg); color: var(--ink); font-size: 22px; line-height: 1.5;
     -webkit-text-size-adjust: 100%;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 14px 48px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 4px 2px 14px; }
-  header h1 { font-size: 1.45rem; margin: 0; }
-  header .en { color: var(--muted); font-size: .9rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
-  .card h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  .card h2 small { color: var(--muted); font-weight: 400; font-size: .85rem; margin-left: 6px; }
-
-  .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .total { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
-  .total .label { font-size: .8rem; color: var(--muted); }
-  .total .value { font-size: 1.25rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
-
-  .mic-row { display: flex; align-items: center; gap: 16px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 24px 20px; margin-bottom: 18px; text-align: center; }
   #micBtn {
-    width: 88px; height: 88px; border-radius: 50%; border: none; flex: none;
-    background: var(--accent); color: #fff; cursor: pointer;
-    display: grid; place-items: center; box-shadow: 0 6px 18px rgba(15,118,110,.3);
-    transition: background .2s;
+    width: 170px; height: 170px; border-radius: 50%; border: none; margin: 6px auto 14px;
+    background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center;
+    box-shadow: 0 8px 22px rgba(15,118,110,.35); -webkit-tap-highlight-color: transparent;
   }
-  #micBtn svg { width: 40px; height: 40px; }
+  #micBtn svg { width: 78px; height: 78px; }
   #micBtn.rec { background: var(--rec); animation: pulse 1.2s infinite; }
-  #micBtn:disabled { background: #9ca3af; box-shadow: none; cursor: not-allowed; }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(220,38,38,.55); }
-    70% { box-shadow: 0 0 0 18px rgba(220,38,38,0); }
-    100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+  #micBtn:disabled { background: #9ca3af; box-shadow: none; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)} 70%{box-shadow:0 0 0 26px rgba(220,38,38,0)} 100%{box-shadow:0 0 0 0 rgba(220,38,38,0)} }
+  .speak-result { margin-top: 14px; }
+  #result:empty { display: none; }
+  .item .when { color: var(--muted); font-size: .95rem; margin-right: 10px; font-weight: 400; }
+  .month { font-size: 1.05rem; color: var(--muted); padding-bottom: 14px; margin-bottom: 4px; border-bottom: 2px solid #ece7dd; }
+  .month strong { display: block; font-size: 2.1rem; color: var(--accent); line-height: 1.2; }
+  #hint { font-size: 1.15rem; font-weight: 600; }
+  #hint.err { color: var(--rec); }
+  #heard { font-size: 1rem; color: var(--muted); margin: 0 0 14px; min-height: 1.5em; }
+  .list { text-align: left; }
+  .item { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 4px; border-bottom: 2px dashed #ece7dd; font-size: 1.3rem; }
+  .item .amt { font-weight: 700; white-space: nowrap; }
+  .item.none .amt { color: var(--rec); font-size: 1rem; font-weight: 600; }
+  .total { display: flex; justify-content: space-between; padding: 14px 4px 4px; font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  #saveBtn {
+    width: 100%; margin-top: 18px; padding: 20px; border: none; border-radius: 18px;
+    background: var(--accent); color: #fff; font: inherit; font-size: 1.6rem; font-weight: 700; cursor: pointer;
   }
-  .mic-help { font-size: .95rem; }
-  .mic-help .en { color: var(--muted); font-size: .85rem; display: block; }
-  #status { min-height: 1.4em; font-size: .88rem; color: var(--muted); margin: 10px 0 6px; }
-  #status.err { color: var(--danger); }
-  textarea {
-    width: 100%; min-height: 92px; resize: vertical; font: inherit; font-size: 1.05rem;
-    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fffdf8;
-  }
-  textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  button.b {
-    font: inherit; font-size: .95rem; border-radius: 10px; padding: 9px 14px; cursor: pointer;
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
-  }
-  button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  button.b.ghost { background: transparent; }
-  button.b:disabled { opacity: .5; cursor: not-allowed; }
-  .examples { margin-top: 12px; font-size: .85rem; color: var(--muted); }
-  .chip {
-    display: inline-block; margin: 4px 6px 0 0; padding: 5px 10px; border-radius: 999px;
-    background: #f1efe9; border: 1px solid var(--line); cursor: pointer; font: inherit; font-size: .85rem; color: var(--ink);
-  }
-  #translation { margin-top: 10px; padding: 10px 12px; background: #f8fafc; border-radius: 10px; font-size: .92rem; display: none; }
-
-  .rows { display: flex; flex-direction: column; gap: 10px; }
-  .row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px;
-    border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; position: relative;
-  }
-  .row label { font-size: .75rem; color: var(--muted); display: block; margin-bottom: 2px; }
-  .row input, .row select {
-    width: 100%; font: inherit; font-size: 1rem; padding: 8px 10px; border: 1px solid var(--line);
-    border-radius: 8px; background: #fff;
-  }
-  .row .amount input { font-weight: 700; }
-  .row.missing .amount input { border-color: var(--danger); background: #fff4ef; }
-  .row .src { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
-  .row .del {
-    position: absolute; top: 6px; right: 6px; border: none; background: none; color: var(--muted);
-    font-size: 1.3rem; cursor: pointer; line-height: 1; padding: 4px 8px;
-  }
-  .review-total { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 1.05rem; }
-  .review-total strong { font-size: 1.3rem; color: var(--accent); }
-
-  .day { margin-top: 12px; }
-  .day-head { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: 4px; }
-  .entry { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px dashed #eeeae2; }
-  .entry:last-child { border-bottom: none; }
-  .entry .name { font-weight: 600; }
-  .entry .cat { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; font-weight: 400; white-space: nowrap; }
-  .entry .amt { font-weight: 700; white-space: nowrap; }
-  .entry .x { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; padding: 2px 6px; }
-  .empty { color: var(--muted); font-size: .92rem; padding: 6px 0; }
-
-  .catbars { display: flex; flex-direction: column; gap: 6px; }
-  .catbar { display: grid; grid-template-columns: 130px 1fr auto; gap: 8px; align-items: center; font-size: .88rem; }
-  .catbar .track { background: #f1efe9; border-radius: 6px; height: 10px; overflow: hidden; }
-  .catbar .fill { background: var(--accent); height: 100%; border-radius: 6px; }
-  .catbar .v { font-weight: 600; white-space: nowrap; }
-
-  #toast {
-    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(120px);
-    background: #1f2933; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: .92rem;
-    transition: transform .25s; display: flex; gap: 12px; align-items: center; z-index: 10; max-width: 92vw;
-  }
-  #toast.show { transform: translateX(-50%) translateY(0); }
-  #toast button { background: none; border: none; color: #5eead4; font: inherit; font-weight: 700; cursor: pointer; }
-  footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 18px; }
-  [hidden] { display: none !important; }
-  @media (max-width: 420px) {
-    .total .value { font-size: 1.05rem; }
-    .catbar { grid-template-columns: 96px 1fr auto; }
-  }
+  #saveBtn:disabled { background: #c9c4ba; cursor: not-allowed; }
+  .empty { color: var(--muted); font-size: 1.1rem; padding: 18px 0; }
+  .done { color: var(--ok); font-size: 1.5rem; font-weight: 700; padding: 16px 0; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>அம்மா செலவு கணக்கு</h1>
-    <span class="en">Amma's Voice Expense Tracker</span>
-  </header>
-
-  <section class="card" aria-label="Totals">
-    <div class="totals">
-      <div class="total"><div class="label">இன்று · Today</div><div class="value" id="tToday">₹0</div></div>
-      <div class="total"><div class="label">7 நாள் · 7 days</div><div class="value" id="tWeek">₹0</div></div>
-      <div class="total"><div class="label">இந்த மாதம் · Month</div><div class="value" id="tMonth">₹0</div></div>
+  <section class="card" aria-label="பேசி சேமிக்கவும்">
+    <button id="micBtn" aria-label="பேச அழுத்தவும்">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/>
+      </svg>
+    </button>
+    <div id="hint" role="status" aria-live="polite">அழுத்தி, செலவைச் சொல்லுங்கள்</div>
+    <div class="speak-result">
+      <div id="heard"></div>
+      <div id="result"></div>
+      <button id="saveBtn" disabled>சேமி</button>
     </div>
   </section>
 
-  <section class="card" aria-label="Speak your expenses">
-    <div class="mic-row">
-      <button id="micBtn" aria-label="Start speaking">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/>
-        </svg>
-      </button>
-      <div class="mic-help">
-        மைக்கை அழுத்தி உங்கள் செலவுகளைச் சொல்லுங்கள்
-        <span class="en">Tap the mic and say your expenses in Tamil. Tap again to stop.</span>
-      </div>
-    </div>
-    <div id="status" role="status" aria-live="polite"></div>
-    <textarea id="transcript" placeholder="உதா: காபிக்கு 150, அப்புறம் பெட்ரோல் 2500 — or type here"></textarea>
-    <div class="btns">
-      <button class="b primary" id="parseBtn">செலவுகளைக் கண்டுபிடி · Find expenses</button>
-      <button class="b" id="translateBtn" title="Sends the text to a free translation service">🌐 English</button>
-      <button class="b ghost" id="clearBtn">அழி · Clear</button>
-    </div>
-    <div id="translation"></div>
-    <div class="examples">
-      முயற்சி செய்ய · Try an example:<br>
-      <span id="exampleChips"></span>
-    </div>
+  <section class="card" aria-label="இந்த மாதம்">
+    <div class="month">இந்த மாதம் செலவு<strong id="monthTotal">₹0</strong></div>
+    <div class="list" id="monthList"></div>
   </section>
-
-  <section class="card" id="reviewCard" hidden aria-label="Review before saving">
-    <h2>சரிபார்க்கவும் <small>Review and correct, then save</small></h2>
-    <div class="rows" id="rows"></div>
-    <div class="btns">
-      <button class="b ghost" id="addRowBtn">+ வரி சேர் · Add row</button>
-    </div>
-    <div class="review-total"><span>மொத்தம் · Total</span><strong id="reviewTotal">₹0</strong></div>
-    <div class="btns">
-      <button class="b primary" id="saveBtn">சேமி · Save all</button>
-      <button class="b" id="cancelBtn">ரத்து · Cancel</button>
-    </div>
-  </section>
-
-  <section class="card" aria-label="This month by category">
-    <h2>இந்த மாதம் வகைப்படி <small>This month by category</small></h2>
-    <div class="catbars" id="catBars"></div>
-  </section>
-
-  <section class="card" aria-label="Recent expenses">
-    <h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <span>சமீபத்திய செலவுகள் <small>Recent expenses</small></span>
-      <button class="b" id="csvBtn">⬇ CSV</button>
-    </h2>
-    <div id="history"></div>
-  </section>
-
-  <footer>
-    Your expenses are saved only in this browser on this device (localStorage).<br>
-    Speech goes to your browser's speech service; "English" uses the free MyMemory translation service.
-  </footer>
 </div>
-<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Undo</button></div>
-
 <!-- ===================== Parser (pure JS, no network) ===================== -->
 <script>
 (function (root) {
@@ -399,7 +262,9 @@
   ];
   var KW = [];
   KEYWORDS.forEach(function (k) {
-    k[0].split(' ').forEach(function (stem) { KW.push({ stem: stem.toLowerCase(), item: k[1], category: k[2] }); });
+    var stems = k[0].split(' ');
+    var ta = stems.filter(function (s) { return !/^[a-z]+$/i.test(s); })[0] || k[1];
+    stems.forEach(function (stem) { KW.push({ stem: stem.toLowerCase(), item: k[1], itemTa: ta, category: k[2] }); });
   });
   KW.sort(function (a, b) { return b.stem.length - a.stem.length; });
   var ASCII_RE = /^[a-z]+$/;
@@ -546,8 +411,8 @@
           if (k && (!kw || k.stem.length > kw.stem.length)) kw = k;
         });
         if (!amt && !kw) return;
-        var item, category;
-        if (kw) { item = kw.item; category = kw.category; }
+        var item, itemTa, category;
+        if (kw) { item = kw.item; itemTa = kw.itemTa; category = kw.category; }
         else {
           var inAmount = function (idx) { return segCands.some(function (c) { return idx >= c.start && idx <= c.end; }); };
           var words = [];
@@ -557,11 +422,13 @@
             if (w) words.push(w);
           }
           item = words.join(' ') || 'செலவு';
+          itemTa = item;
           category = 'Other';
         }
         var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
         rows.push({
           item: item,
+          itemTa: itemTa,
           category: category,
           amount: amt ? Math.round(amt.value * 100) / 100 : null,
           date: ymd(d),
@@ -577,7 +444,6 @@
   else root.AmmaParser = api;
 })(this);
 </script>
-
 <!-- ===================== App UI ===================== -->
 <script>
 (function () {
@@ -586,317 +452,124 @@
   var STORE_KEY = 'amma_expenses_v1';
   var $ = function (id) { return document.getElementById(id); };
   var rupees = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
-  var catTamil = {}; P.CATEGORIES.forEach(function (c) { catTamil[c[0]] = c[1]; });
+  var HINT_IDLE = 'அழுத்தி, செலவைச் சொல்லுங்கள்';
 
-  // ---------- storage ----------
-  function load() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; }
-  }
-  function save(list) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); return true; }
-    catch (e) { setStatus('Could not save in this browser (storage blocked or full).', true); return false; }
-  }
-  var expenses = load();
-
-  // ---------- status / toast ----------
-  function setStatus(msg, isErr) { var s = $('status'); s.textContent = msg || ''; s.className = isErr ? 'err' : ''; }
-  var toastTimer = null, undoFn = null;
-  function toast(msg, onUndo) {
-    $('toastMsg').textContent = msg;
-    undoFn = onUndo || null;
-    $('toastUndo').hidden = !onUndo;
-    $('toast').classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { $('toast').classList.remove('show'); undoFn = null; }, 5000);
-  }
-  $('toastUndo').addEventListener('click', function () {
-    if (undoFn) undoFn();
-    undoFn = null;
-    $('toast').classList.remove('show');
-  });
-
-  // ---------- speech ----------
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var rec = null, listening = false, finalText = '';
-  var micBtn = $('micBtn'), ta = $('transcript');
-  if (!SR) {
-    micBtn.disabled = true;
-    setStatus('This browser has no speech recognition. Type your expenses below, or use Chrome / Edge / Safari.', true);
-  } else {
-    rec = new SR();
-    rec.lang = 'ta-IN';
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.onstart = function () {
-      listening = true; micBtn.classList.add('rec'); micBtn.setAttribute('aria-label', 'Stop');
-      setStatus('கேட்கிறேன்… · Listening… speak in Tamil, tap again to stop');
-    };
-    rec.onresult = function (ev) {
-      var interim = '';
-      for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        var r = ev.results[i];
-        if (r.isFinal) finalText += r[0].transcript + ' ';
-        else interim += r[0].transcript;
-      }
-      ta.value = (finalText + interim).trim();
-    };
-    rec.onerror = function (ev) {
-      var msgs = {
-        'not-allowed': 'Microphone blocked. Allow microphone access for this site in your browser settings.',
-        'service-not-allowed': 'Speech service not allowed here. Open the page over https (GitHub Pages) in Chrome.',
-        'no-speech': 'No speech heard. Tap the mic and try again.',
-        'audio-capture': 'No microphone found.',
-        'network': 'Speech service needs internet. Check your connection.',
-        'language-not-supported': 'This browser cannot recognise Tamil. Try Chrome.'
-      };
-      setStatus(msgs[ev.error] || ('Speech error: ' + ev.error), true);
-    };
-    rec.onend = function () {
-      listening = false; micBtn.classList.remove('rec'); micBtn.setAttribute('aria-label', 'Start speaking');
-      if (!$('status').classList.contains('err')) setStatus('');
-      if (ta.value.trim()) runParse();
-    };
-    micBtn.addEventListener('click', function () {
-      if (listening) { rec.stop(); return; }
-      finalText = ''; ta.value = ''; $('translation').style.display = 'none';
-      setStatus('');
-      try { rec.start(); } catch (e) { setStatus('Could not start the microphone: ' + e.message, true); }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; } }
+  function hint(msg, err) { var h = $('hint'); h.textContent = msg; h.className = err ? 'err' : ''; }
+  function showMonth() {
+    var month = P.ymd(new Date()).slice(0, 7);
+    var list = load().filter(function (e) { return e.date && e.date.slice(0, 7) === month; });
+    var sum = list.reduce(function (s, e) { return s + Number(e.amount || 0); }, 0);
+    $('monthTotal').textContent = rupees(sum);
+    list.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0); });
+    var box = $('monthList'); box.innerHTML = '';
+    if (!list.length) { box.innerHTML = '<div class="empty">இந்த மாதம் இன்னும் செலவு இல்லை</div>'; return; }
+    var today = P.ymd(new Date());
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var yesterday = P.ymd(y);
+    list.forEach(function (e) {
+      var row = document.createElement('div'); row.className = 'item';
+      var left = document.createElement('span');
+      var when = document.createElement('span'); when.className = 'when';
+      when.textContent = e.date === today ? 'இன்று' : e.date === yesterday ? 'நேற்று' :
+        Number(e.date.slice(8, 10)) + '/' + Number(e.date.slice(5, 7));
+      left.appendChild(when);
+      left.appendChild(document.createTextNode(e.itemTa || e.item));
+      var a = document.createElement('span'); a.className = 'amt'; a.textContent = rupees(e.amount);
+      row.appendChild(left); row.appendChild(a); box.appendChild(row);
     });
   }
+  showMonth();
 
-  // ---------- parsing → review ----------
   var draft = [];
-  function runParse() {
-    var text = ta.value.trim();
-    if (!text) { setStatus('Say or type something first.', true); return; }
+  function show(text) {
     draft = P.parse(text);
+    $('heard').textContent = text ? '“' + text + '”' : '';
+    var box = $('result'); box.innerHTML = '';
+    var good = draft.filter(function (r) { return r.amount > 0; });
     if (!draft.length) {
-      setStatus('No expenses found. Add an amount, e.g. "காபி 150". You can add a row by hand.', true);
-      draft = [{ item: '', category: 'Other', amount: null, date: P.ymd(new Date()), source: text }];
+      box.innerHTML = '<div class="empty">புரியவில்லை. மீண்டும் சொல்லுங்கள்.</div>';
     } else {
-      setStatus(draft.length + ' expense' + (draft.length > 1 ? 's' : '') + ' found — check and save.');
-    }
-    renderReview();
-  }
-
-  function catOptions(sel) {
-    return P.CATEGORIES.map(function (c) {
-      var o = document.createElement('option');
-      o.value = c[0]; o.textContent = c[1] + ' · ' + c[0];
-      if (c[0] === sel) o.selected = true;
-      return o;
-    });
-  }
-
-  function field(labelText, input, cls) {
-    var w = document.createElement('div');
-    if (cls) w.className = cls;
-    var l = document.createElement('label'); l.textContent = labelText;
-    w.appendChild(l); w.appendChild(input);
-    return w;
-  }
-
-  function renderReview() {
-    var box = $('rows'); box.innerHTML = '';
-    draft.forEach(function (r, idx) {
-      var row = document.createElement('div');
-      row.className = 'row' + (r.amount ? '' : ' missing');
-
-      var item = document.createElement('input');
-      item.value = r.item; item.placeholder = 'பொருள் · Item';
-      item.addEventListener('input', function () { r.item = item.value; });
-
-      var cat = document.createElement('select');
-      catOptions(r.category).forEach(function (o) { cat.appendChild(o); });
-      cat.addEventListener('change', function () { r.category = cat.value; });
-
-      var amt = document.createElement('input');
-      amt.type = 'number'; amt.inputMode = 'decimal'; amt.min = '0'; amt.step = 'any';
-      amt.value = r.amount == null ? '' : r.amount; amt.placeholder = '₹';
-      amt.addEventListener('input', function () {
-        r.amount = amt.value === '' ? null : Number(amt.value);
-        row.classList.toggle('missing', !r.amount);
-        updateReviewTotal();
+      var list = document.createElement('div'); list.className = 'list';
+      draft.forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'item' + (r.amount > 0 ? '' : ' none');
+        var n = document.createElement('span'); n.textContent = r.itemTa || r.item;
+        var a = document.createElement('span'); a.className = 'amt';
+        a.textContent = r.amount > 0 ? rupees(r.amount) : 'தொகை கேட்கவில்லை';
+        row.appendChild(n); row.appendChild(a); list.appendChild(row);
       });
-
-      var date = document.createElement('input');
-      date.type = 'date'; date.value = r.date;
-      date.addEventListener('change', function () { r.date = date.value; });
-
-      var del = document.createElement('button');
-      del.className = 'del'; del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', 'Remove row');
-      del.addEventListener('click', function () { draft.splice(idx, 1); renderReview(); });
-
-      row.appendChild(field('பொருள் · Item', item));
-      row.appendChild(field('வகை · Category', cat));
-      row.appendChild(field('தொகை · Amount (₹)', amt, 'amount'));
-      row.appendChild(field('தேதி · Date', date));
-      if (r.source) {
-        var src = document.createElement('div'); src.className = 'src'; src.textContent = '“' + r.source + '”';
-        row.appendChild(src);
+      if (good.length > 1) {
+        var t = document.createElement('div'); t.className = 'total';
+        var l = document.createElement('span'); l.textContent = 'மொத்தம்';
+        var v = document.createElement('span'); v.textContent = rupees(good.reduce(function (s, r) { return s + r.amount; }, 0));
+        t.appendChild(l); t.appendChild(v); list.appendChild(t);
       }
-      row.appendChild(del);
-      box.appendChild(row);
-    });
-    $('reviewCard').hidden = false;
-    updateReviewTotal();
+      box.appendChild(list);
+    }
+    $('saveBtn').disabled = !good.length;
   }
-
-  function updateReviewTotal() {
-    var t = draft.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
-    $('reviewTotal').textContent = rupees(t);
-  }
-
-  $('parseBtn').addEventListener('click', runParse);
-  $('addRowBtn').addEventListener('click', function () {
-    draft.push({ item: '', category: 'Other', amount: null, date: P.ymd(new Date()), source: '' });
-    renderReview();
-  });
-  $('cancelBtn').addEventListener('click', function () { draft = []; $('reviewCard').hidden = true; setStatus(''); });
-  $('clearBtn').addEventListener('click', function () {
-    ta.value = ''; finalText = ''; $('translation').style.display = 'none'; setStatus('');
-  });
 
   $('saveBtn').addEventListener('click', function () {
-    var bad = draft.filter(function (r) { return !(Number(r.amount) > 0); });
-    if (bad.length) { setStatus('Fill in an amount for every row (or remove it) before saving.', true); return; }
+    var good = draft.filter(function (r) { return r.amount > 0; });
+    if (!good.length) return;
     var now = Date.now();
-    var added = draft.map(function (r, i) {
-      return {
-        id: now.toString(36) + '-' + i + '-' + Math.random().toString(36).slice(2, 7),
-        date: r.date || P.ymd(new Date()),
-        item: (r.item || '').trim() || 'செலவு',
-        category: r.category || 'Other',
-        amount: Number(r.amount),
-        note: r.source || '',
-        createdAt: now + i
-      };
-    });
-    expenses = expenses.concat(added);
-    if (!save(expenses)) return;
-    var total = added.reduce(function (s, e) { return s + e.amount; }, 0);
-    draft = []; $('reviewCard').hidden = true; ta.value = ''; finalText = '';
-    $('translation').style.display = 'none';
-    setStatus('');
-    toast('சேமிக்கப்பட்டது · Saved ' + added.length + ' (' + rupees(total) + ')');
-    renderAll();
+    var all = load().concat(good.map(function (r, i) {
+      return { id: now.toString(36) + '-' + i, date: r.date, item: r.item, itemTa: r.itemTa,
+               category: r.category, amount: r.amount, note: r.source || '', createdAt: now + i };
+    }));
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(all)); }
+    catch (e) { hint('சேமிக்க முடியவில்லை', true); return; }
+    var total = good.reduce(function (s, r) { return s + r.amount; }, 0);
+    draft = [];
+    $('heard').textContent = '';
+    $('result').innerHTML = '<div class="done">✓ சேமிக்கப்பட்டது · ' + rupees(total) + '</div>';
+    $('saveBtn').disabled = true;
+    hint(HINT_IDLE);
+    showMonth();
   });
 
-  // ---------- translation (optional, online) ----------
-  $('translateBtn').addEventListener('click', function () {
-    var text = ta.value.trim();
-    var box = $('translation');
-    if (!text) { setStatus('Nothing to translate yet.', true); return; }
-    box.style.display = 'block'; box.textContent = 'Translating…';
-    var url = 'https://api.mymemory.translated.net/get?langpair=ta|en&q=' + encodeURIComponent(text.slice(0, 480));
-    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-      var t = j && j.responseData && j.responseData.translatedText;
-      box.textContent = t ? 'English: ' + t : 'Translation unavailable right now.';
-    }).catch(function () { box.textContent = 'Translation unavailable (offline?). Expense parsing still works.'; });
-  });
-
-  // ---------- examples ----------
-  var EXAMPLES = [
-    'இன்னைக்கு காலையில் காபி குடிச்சதுக்கு 150 ரூபாய் கொடுத்தேன். அப்புறம் பெட்ரோல் போட்டதுக்கு 2500 ரூபாய்.',
-    'காய்கறி வாங்கியதுக்கு ஐநூறு ரூபாய்',
-    'நேத்து கரண்ட் பில் ரெண்டாயிரம்',
-    'Uber-க்கு 300, recharge 199'
-  ];
-  EXAMPLES.forEach(function (ex) {
-    var b = document.createElement('button');
-    b.className = 'chip'; b.type = 'button'; b.textContent = ex;
-    b.addEventListener('click', function () { ta.value = ex; runParse(); });
-    $('exampleChips').appendChild(b);
-  });
-
-  // ---------- totals, category bars, history ----------
-  function sumWhere(fn) { return expenses.reduce(function (s, e) { return fn(e) ? s + e.amount : s; }, 0); }
-
-  function renderAll() {
-    var now = new Date();
-    var today = P.ymd(now);
-    var weekStart = P.ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
-    var monthPrefix = today.slice(0, 7);
-    $('tToday').textContent = rupees(sumWhere(function (e) { return e.date === today; }));
-    $('tWeek').textContent = rupees(sumWhere(function (e) { return e.date >= weekStart && e.date <= today; }));
-    $('tMonth').textContent = rupees(sumWhere(function (e) { return e.date.slice(0, 7) === monthPrefix; }));
-
-    // category bars for this month
-    var byCat = {};
-    expenses.forEach(function (e) { if (e.date.slice(0, 7) === monthPrefix) byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
-    var cats = Object.keys(byCat).sort(function (a, b) { return byCat[b] - byCat[a]; });
-    var bars = $('catBars'); bars.innerHTML = '';
-    if (!cats.length) { bars.innerHTML = '<div class="empty">No expenses this month yet.</div>'; }
-    var max = cats.length ? byCat[cats[0]] : 1;
-    cats.forEach(function (c) {
-      var row = document.createElement('div'); row.className = 'catbar';
-      var name = document.createElement('span'); name.textContent = catTamil[c] || c; name.title = c;
-      var track = document.createElement('div'); track.className = 'track';
-      var fill = document.createElement('div'); fill.className = 'fill'; fill.style.width = Math.max(3, byCat[c] / max * 100) + '%';
-      track.appendChild(fill);
-      var v = document.createElement('span'); v.className = 'v'; v.textContent = rupees(byCat[c]);
-      row.appendChild(name); row.appendChild(track); row.appendChild(v);
-      bars.appendChild(row);
-    });
-
-    // history (latest 60, grouped by day)
-    var hist = $('history'); hist.innerHTML = '';
-    var list = expenses.slice().sort(function (a, b) {
-      return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt - a.createdAt);
-    }).slice(0, 60);
-    if (!list.length) { hist.innerHTML = '<div class="empty">Nothing saved yet. Tap the mic to add your first expense.</div>'; return; }
-    var yesterday = P.ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
-    var groups = {};
-    var order = [];
-    list.forEach(function (e) { if (!groups[e.date]) { groups[e.date] = []; order.push(e.date); } groups[e.date].push(e); });
-    order.forEach(function (d) {
-      var day = document.createElement('div'); day.className = 'day';
-      var head = document.createElement('div'); head.className = 'day-head';
-      var label = d === today ? 'இன்று · Today' : d === yesterday ? 'நேற்று · Yesterday' :
-        new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-      var dayTotal = groups[d].reduce(function (s, e) { return s + e.amount; }, 0);
-      var l = document.createElement('span'); l.textContent = label;
-      var t = document.createElement('span'); t.textContent = rupees(dayTotal);
-      head.appendChild(l); head.appendChild(t); day.appendChild(head);
-      groups[d].forEach(function (e) {
-        var row = document.createElement('div'); row.className = 'entry';
-        var name = document.createElement('div');
-        var n = document.createElement('span'); n.className = 'name'; n.textContent = e.item;
-        var c = document.createElement('span'); c.className = 'cat'; c.textContent = catTamil[e.category] || e.category;
-        name.appendChild(n); name.appendChild(c);
-        if (e.note) name.title = e.note;
-        var a = document.createElement('div'); a.className = 'amt'; a.textContent = rupees(e.amount);
-        var x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×';
-        x.setAttribute('aria-label', 'Delete ' + e.item);
-        x.addEventListener('click', function () {
-          var pos = expenses.indexOf(e);
-          if (pos < 0) return;
-          expenses.splice(pos, 1); save(expenses); renderAll();
-          toast('நீக்கப்பட்டது · Deleted ' + e.item, function () { expenses.push(e); save(expenses); renderAll(); });
-        });
-        row.appendChild(name); row.appendChild(a); row.appendChild(x);
-        day.appendChild(row);
-      });
-      hist.appendChild(day);
-    });
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micBtn = $('micBtn');
+  if (!SR) {
+    micBtn.disabled = true;
+    hint('இந்த உலாவியில் பேச முடியாது. Chrome-ல் திறக்கவும்.', true);
+    return;
   }
-
-  // ---------- CSV export ----------
-  $('csvBtn').addEventListener('click', function () {
-    if (!expenses.length) { toast('Nothing to export yet.'); return; }
-    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var lines = ['Date,Item,Category,Category (Tamil),Amount (INR),Note'];
-    expenses.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt; })
-      .forEach(function (e) { lines.push([e.date, e.item, e.category, catTamil[e.category] || '', e.amount, e.note].map(q).join(',')); });
-    var blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'amma-expenses-' + P.ymd(new Date()) + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  var rec = new SR(), listening = false, finalText = '', hadError = false;
+  rec.lang = 'ta-IN'; rec.continuous = true; rec.interimResults = true;
+  rec.onstart = function () { listening = true; hadError = false; micBtn.classList.add('rec'); hint('கேட்கிறேன்… முடிந்ததும் மீண்டும் அழுத்துங்கள்'); };
+  rec.onresult = function (ev) {
+    var interim = '';
+    for (var i = ev.resultIndex; i < ev.results.length; i++) {
+      var r = ev.results[i];
+      if (r.isFinal) finalText += r[0].transcript + ' '; else interim += r[0].transcript;
+    }
+    $('heard').textContent = '“' + (finalText + interim).trim() + '”';
+  };
+  rec.onerror = function (ev) {
+    hadError = true;
+    var m = { 'not-allowed': 'மைக் அனுமதி தேவை', 'service-not-allowed': 'மைக் அனுமதி தேவை',
+              'no-speech': 'எதுவும் கேட்கவில்லை. மீண்டும் அழுத்துங்கள்.', 'network': 'இணைய இணைப்பு தேவை',
+              'audio-capture': 'மைக் இல்லை' };
+    hint(m[ev.error] || 'மீண்டும் முயற்சி செய்யுங்கள்', true);
+  };
+  rec.onend = function () {
+    listening = false; micBtn.classList.remove('rec');
+    var text = finalText.trim();
+    if (text) { show(text); hint(HINT_IDLE); }
+    else if (!hadError) hint(HINT_IDLE);
+  };
+  micBtn.addEventListener('click', function () {
+    if (listening) { rec.stop(); return; }
+    finalText = ''; draft = [];
+    $('heard').textContent = '';
+    $('result').innerHTML = '';
+    $('saveBtn').disabled = true;
+    try { rec.start(); } catch (e) { hint('மீண்டும் முயற்சி செய்யுங்கள்', true); }
   });
 
-  renderAll();
+  // test hook (not visible): lets the page be checked without a microphone
+  window.__ammaShow = show;
 })();
 </script>
 </body>
