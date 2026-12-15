@@ -34,6 +34,7 @@
   .item .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .month { font-size: 1.05rem; color: var(--muted); padding-bottom: 14px; margin-bottom: 4px; border-bottom: 2px solid #ece7dd; }
   .month strong { display: block; font-size: 2.1rem; color: var(--accent); line-height: 1.2; }
+  #diag { font-size: .8rem; color: #888; margin-top: 6px; min-height: 1em; font-family: system-ui, sans-serif; }
   #hint { font-size: 1.15rem; font-weight: 600; }
   #hint.err { color: var(--rec); }
   #heard { font-size: 1rem; color: var(--muted); margin: 0 0 14px; min-height: 1.5em; }
@@ -60,6 +61,7 @@
       </svg>
     </button>
     <div id="hint" role="status" aria-live="polite">அழுத்தி, செலவைச் சொல்லுங்கள்</div>
+    <div id="diag"></div>
     <div class="speak-result">
       <div id="heard"></div>
       <div id="result"></div>
@@ -530,14 +532,23 @@
   });
 
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var ua = navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isIOSOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua);
+  function diag(msg) { $('diag').textContent = msg || ''; }
   var micBtn = $('micBtn');
   if (!SR) {
     micBtn.disabled = true;
-    hint('இந்த உலாவியில் பேச முடியாது. Chrome-ல் திறக்கவும்.', true);
+    hint(isIOS ? 'இந்த உலாவியில் பேச முடியாது. Safari-ல் திறக்கவும்.' : 'இந்த உலாவியில் பேச முடியாது. Chrome-ல் திறக்கவும்.', true);
+    diag('Speech recognition not available in this browser' + (isIOS ? ' — on iPhone, open the link in Safari.' : '.'));
     return;
   }
   var rec = new SR(), listening = false, finalText = '', hadError = false;
-  rec.lang = 'ta-IN'; rec.continuous = true; rec.interimResults = true;
+  rec.lang = 'ta-IN';
+  // iOS Safari's continuous mode often never returns results, so listen for one phrase at a time there
+  rec.continuous = !isIOS;
+  rec.interimResults = true;
+  if (isIOSOtherBrowser) diag('This iPhone browser may block the mic. If it fails, open the link in Safari.');
   rec.onstart = function () { listening = true; hadError = false; micBtn.classList.add('rec'); hint('கேட்கிறேன்… முடிந்ததும் மீண்டும் அழுத்துங்கள்'); };
   rec.onresult = function (ev) {
     var interim = '';
@@ -553,12 +564,20 @@
               'no-speech': 'எதுவும் கேட்கவில்லை. மீண்டும் அழுத்துங்கள்.', 'network': 'இணைய இணைப்பு தேவை',
               'audio-capture': 'மைக் இல்லை' };
     hint(m[ev.error] || 'மீண்டும் முயற்சி செய்யுங்கள்', true);
+    var help = {
+      'not-allowed': 'Microphone or speech permission denied. iPhone: Settings → Apps → Safari → Microphone → Allow, and the aA menu → Website Settings → Microphone → Allow.',
+      'service-not-allowed': 'Speech service blocked. iPhone: use Safari (not Chrome), turn on Settings → General → Keyboard → Enable Dictation, and allow Speech Recognition for Safari.',
+      'language-not-supported': 'This device cannot recognise Tamil (ta-IN).',
+      'audio-capture': 'No microphone available, or another app is using it.',
+      'network': 'Speech service unreachable. Check the internet connection.'
+    };
+    diag('Error: ' + ev.error + (help[ev.error] ? ' — ' + help[ev.error] : ''));
   };
   rec.onend = function () {
     listening = false; micBtn.classList.remove('rec');
     var text = finalText.trim();
     if (text) { show(text); hint(HINT_IDLE); }
-    else if (!hadError) hint(HINT_IDLE);
+    else if (!hadError) { hint('எதுவும் கேட்கவில்லை. மீண்டும் அழுத்துங்கள்.', true); diag('Mic opened but no words came back.'); }
   };
   micBtn.addEventListener('click', function () {
     if (listening) { rec.stop(); return; }
@@ -566,7 +585,8 @@
     $('heard').textContent = '';
     $('result').innerHTML = '';
     $('saveBtn').disabled = true;
-    try { rec.start(); } catch (e) { hint('மீண்டும் முயற்சி செய்யுங்கள்', true); }
+    diag('');
+    try { rec.start(); } catch (e) { hint('மீண்டும் முயற்சி செய்யுங்கள்', true); diag('Error starting: ' + (e && e.message || e)); }
   });
 
   // test hook (not visible): lets the page be checked without a microphone
